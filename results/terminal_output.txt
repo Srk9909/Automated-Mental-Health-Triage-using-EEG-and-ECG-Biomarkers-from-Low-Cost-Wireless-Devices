@@ -1,0 +1,154 @@
+=================================================================
+  7151CEM – Automated Mental Health Triage Pipeline
+  Student : Shivarama Krishna Porandla (16453337)
+  Dataset : DREAMER (Katsigiannis & Ramzan, 2018)
+  Date    : 2026-03-23 18:00:04
+=================================================================
+
+▶  STAGE 1 — Loading DREAMER database
+[STAGE 1] Loading DREAMER.mat from 'data\DREAMER.mat' ...
+[STAGE 1] Loaded 23 subjects × 18 clips.
+
+  === Label Distribution (raw 1-5 scale) ===
+  Valence   : mean=2.95 std=1.32  min=1  max=5  median=3.0
+  Arousal   : mean=3.23 std=1.08  min=1  max=5  median=3.0
+  Dominance : mean=3.37 std=1.07  min=1  max=5  median=3.0
+
+
+  === Binarisation (Class Imbalance Fix: Rank-Based 50/50 Split) ===
+  Valence   : method=rank-50/50  class_0=207 (50.0%)  class_1=207 (50.0%) [OK — exact 50/50]
+  Arousal   : method=rank-50/50  class_0=207 (50.0%)  class_1=207 (50.0%) [OK — exact 50/50]
+  Dominance : method=rank-50/50  class_0=207 (50.0%)  class_1=207 (50.0%) [OK — exact 50/50]
+
+   Completed in 11.0s
+
+▶  STAGE 2 — Signal Preprocessing
+  [Stage 2] Preprocessing subject 01/23 ...  [Stage 2] Preprocessing subject 02/23 ...  [Stage 2] Preprocessing subject 03/23 ...  [Stage 2] Preprocessing subject 04/23 ...  [Stage 2] Preprocessing subject 05/23 ...  [Stage 2] Preprocessing subject 06/23 ...  [Stage 2] Preprocessing subject 07/23 ...  [Stage 2] Preprocessing subject 08/23 ...  [Stage 2] Preprocessing subject 09/23 ...  [Stage 2] Preprocessing subject 10/23 ...  [Stage 2] Preprocessing subject 11/23 ...  [Stage 2] Preprocessing subject 12/23 ...  [Stage 2] Preprocessing subject 13/23 ...  [Stage 2] Preprocessing subject 14/23 ...  [Stage 2] Preprocessing subject 15/23 ...  [Stage 2] Preprocessing subject 16/23 ...  [Stage 2] Preprocessing subject 17/23 ...  [Stage 2] Preprocessing subject 18/23 ...  [Stage 2] Preprocessing subject 19/23 ...  [Stage 2] Preprocessing subject 20/23 ...  [Stage 2] Preprocessing subject 21/23 ...  [Stage 2] Preprocessing subject 22/23 ...  [Stage 2] Preprocessing subject 23/23 ...  [Stage 2] Preprocessing complete for all 23 subjects.     
+   Completed in 12.2s
+
+▶  STAGE 3 — Feature Extraction & Multi-Modal Fusion
+  [Stage 3] Feature extraction subject 01/23 ...  [Stage 3] Feature extraction subject 02/23 ...  [Stage 3] Feature extraction subject 03/23 ...  [Stage 3] Feature extraction subject 04/23 ...  [Stage 3] Feature extraction subject 05/23 ...  [Stage 3] Feature extraction subject 06/23 ...  [Stage 3] Feature extraction subject 07/23 ...  [Stage 3] Feature extraction subject 08/23 ...  [Stage 3] Feature extraction subject 09/23 ...  [Stage 3] Feature extraction subject 10/23 ...  [Stage 3] Feature extraction subject 11/23 ...  [Stage 3] Feature extraction subject 12/23 ...  [Stage 3] Feature extraction subject 13/23 ...  [Stage 3] Feature extraction subject 14/23 ...  [Stage 3] Feature extraction subject 15/23 ...  [Stage 3] Feature extraction subject 16/23 ...  [Stage 3] Feature extraction subject 17/23 ...  [Stage 3] Feature extraction subject 18/23 ...  [Stage 3] Feature extraction subject 19/23 ...  [Stage 3] Feature extraction subject 20/23 ...  [Stage 3] Feature extraction subject 21/23 ...  [Stage 3] Feature extraction subject 22/23 ...  [Stage 3] Feature extraction subject 23/23 ...
+  [Stage 3] Feature matrix shapes:  EEG=(414, 113)  ECG=(414, 8)  Fused=(414, 121)
+   EEG features  : 113
+   ECG features  : 8
+   Fused features: 121
+   Total samples : 414  (23 subjects × 18 clips)
+   Completed in 123.9s
+
+▶  STAGE 4 — Classification, LOSO-CV & Research Question Analysis
+
+=================================================================
+  RQ1: EEG-Only Classification (PSD+DE) vs DREAMER Baseline
+  [SMOTE applied inside every LOSO fold — training data only]
+=================================================================
+
+  Target: VALENCE  (global imbalance: 50.0% majority  | DREAMER baseline: 62.37%)
+    [SVM] LOSO + SMOTE running ...
+    → Acc: 54.59% ±12.11%  BAC: 50.78%  F1(macro): 43.67%  vs baseline: -7.78% (Acc)  -11.59% (BAC)
+       SMOTE: imbalance 50.6% → 50.0% (per-fold train avg)
+    [RandomForest] LOSO + SMOTE running ...
+    → Acc: 55.07% ±9.54%  BAC: 52.96%  F1(macro): 49.47%  vs baseline: -7.30% (Acc)  -9.41% (BAC)
+       SMOTE: imbalance 50.6% → 50.0% (per-fold train avg)
+
+  Target: AROUSAL  (global imbalance: 50.0% majority  | DREAMER baseline: 62.49%)
+    [SVM] LOSO + SMOTE running ...
+    → Acc: 50.00% ±17.80%  BAC: 51.02%  F1(macro): 41.19%  vs baseline: -12.49% (Acc)  -11.47% (BAC)
+       SMOTE: imbalance 50.7% → 50.0% (per-fold train avg)
+    [RandomForest] LOSO + SMOTE running ...
+    → Acc: 50.48% ±13.99%  BAC: 52.12%  F1(macro): 44.47%  vs baseline: -12.01% (Acc)  -10.37% (BAC)
+       SMOTE: imbalance 50.7% → 50.0% (per-fold train avg)
+
+=================================================================
+  RQ2: Ablation Study — EEG-Only vs ECG-Only vs Fused
+  [SMOTE applied inside every LOSO fold — training data only]
+=================================================================
+
+  Target: VALENCE  (global imbalance: 50.0% majority)
+    EEG-only     [SVM          ]  Acc: 54.59%  BAC: 50.78%  F1(mac): 43.67%  Prec: 43.63%
+    EEG-only     [RandomForest ]  Acc: 55.07%  BAC: 52.96%  F1(mac): 49.47%  Prec: 52.49%
+    ECG-only     [SVM          ]  Acc: 50.72%  BAC: 54.60%  F1(mac): 46.80%  Prec: 55.63%
+    ECG-only     [RandomForest ]  Acc: 44.69%  BAC: 47.14%  F1(mac): 42.45%  Prec: 46.89%
+    Fused        [SVM          ]  Acc: 51.69%  BAC: 49.29%  F1(mac): 43.32%  Prec: 45.37%
+    Fused        [RandomForest ]  Acc: 51.45%  BAC: 50.70%  F1(mac): 45.60%  Prec: 49.31%
+
+  Target: AROUSAL  (global imbalance: 50.0% majority)
+    EEG-only     [SVM          ]  Acc: 50.00%  BAC: 51.02%  F1(mac): 41.19%  Prec: 43.00%
+    EEG-only     [RandomForest ]  Acc: 50.48%  BAC: 52.12%  F1(mac): 44.47%  Prec: 50.27%
+    ECG-only     [SVM          ]  Acc: 54.35%  BAC: 55.37%  F1(mac): 49.89%  Prec: 57.35%
+    ECG-only     [RandomForest ]  Acc: 52.42%  BAC: 53.83%  F1(mac): 49.43%  Prec: 55.17%
+    Fused        [SVM          ]  Acc: 50.97%  BAC: 52.21%  F1(mac): 43.85%  Prec: 50.79%
+    Fused        [RandomForest ]  Acc: 50.24%  BAC: 51.24%  F1(mac): 43.98%  Prec: 50.20%
+
+  Target: DOMINANCE  (global imbalance: 50.0% majority)
+    EEG-only     [SVM          ]  Acc: 49.03%  BAC: 51.38%  F1(mac): 38.30%  Prec: 38.93%
+    EEG-only     [RandomForest ]  Acc: 50.24%  BAC: 51.13%  F1(mac): 43.71%  Prec: 46.14%
+    ECG-only     [SVM          ]  Acc: 50.97%  BAC: 51.24%  F1(mac): 43.78%  Prec: 49.71%
+    ECG-only     [RandomForest ]  Acc: 49.28%  BAC: 49.04%  F1(mac): 45.38%  Prec: 46.84%
+    Fused        [SVM          ]  Acc: 48.07%  BAC: 49.22%  F1(mac): 38.05%  Prec: 37.58%
+    Fused        [RandomForest ]  Acc: 50.72%  BAC: 51.31%  F1(mac): 45.07%  Prec: 46.55%
+
+  ── Fusion Gain in BAC (Fused − EEG-only) ──
+    SVM            valence      -1.49%
+    RandomForest   valence      -2.26%
+    SVM            arousal      +1.19%
+    RandomForest   arousal      -0.88%
+    SVM            dominance    -2.17%
+    RandomForest   dominance    +0.18%
+
+=================================================================
+  RQ3: Frontal Alpha Asymmetry ↔ Dominance Correlation
+=================================================================
+
+  N = 414 observations (23 subjects × 18 clips)
+
+  Pearson  r  = +0.0288  ns  (p≥0.05)  Effect: Negligible
+  Spearman ρ  = -0.0077  ns  (p≥0.05)  Effect: Negligible
+
+  Interpretation:
+    FAA shows a positive correlation with dominance scores.
+    The relationship is not statistically significant (p≥0.05).
+    FAA alone may be insufficient as a dominance triage marker.
+
+[Stage 4] All results saved → results\all_results.json
+   Completed in 93.3s
+
+======================================================================
+  FINAL RESULTS SUMMARY  (BAC = Balanced Accuracy, SMOTE corrected)
+======================================================================
+
+  ── RQ1: EEG-only vs DREAMER Baseline ──
+    RandomForest   arousal     Acc=50.48%  BAC=52.12%  ΔAcc=-12.01%  ΔBAC=-10.37%
+    RandomForest   valence     Acc=55.07%  BAC=52.96%  ΔAcc=-7.30%  ΔBAC=-9.41%
+    SVM            arousal     Acc=50.00%  BAC=51.02%  ΔAcc=-12.49%  ΔBAC=-11.47%
+    SVM            valence     Acc=54.59%  BAC=50.78%  ΔAcc=-7.78%  ΔBAC=-11.59%
+
+  ── RQ2: Best Modality per Target (RF, BAC) ──
+    valence     : EEG-only=52.96% | ECG-only=47.14% | Fused=50.70%
+    arousal     : EEG-only=52.12% | ECG-only=53.83% | Fused=51.24%
+    dominance   : EEG-only=51.13% | ECG-only=49.04% | Fused=51.31%
+
+  ── RQ3: FAA ↔ Dominance Correlation ──
+    Pearson r  = +0.0288  p=0.5595
+    Spearman ρ = -0.0077  p=0.8763
+======================================================================
+
+▶  STAGE 5 — Generating Report Figures
+
+[Stage 5] Generating all report figures ...
+  [Stage 5] Saved → results\fig1_rq1_eeg_accuracy.png
+  [Stage 5] Saved → results\fig2_rq2_ablation.png
+  [Stage 5] Saved → results\fig3_rq2_fusion_gain.png
+  [Stage 5] Saved → results\fig4_rq3_faa_scatter.png
+  [Stage 5] Saved → results\fig5_rq3_faa_boxplot.png
+  [Stage 5] Saved → results\fig6_confusion_matrices.png
+  [Stage 5] Saved → results\fig7_per_subject_accuracy.png
+  [Stage 5] Saved → results\fig8_feature_importance.png
+[Stage 5] All 8 figures saved to results/
+   Completed in 3.8s
+
+▶  Capturing terminal output ...
+
+=================================================================
+  Pipeline complete in 258.4s (4.3 min)
+  Results saved to: C:\Users\user\OneDrive\Desktop\CEM7051\code\results/
+=================================================================

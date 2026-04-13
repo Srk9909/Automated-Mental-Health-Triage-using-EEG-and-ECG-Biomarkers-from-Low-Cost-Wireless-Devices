@@ -1,0 +1,9 @@
+# requirements.txt
+# 7151CEM – Automated Mental Health Triage Pipeline
+# Install with: pip install -r requirements.txt
+
+scipy>=1.10.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+reportlab>=4.0.0
